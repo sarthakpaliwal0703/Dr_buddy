@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}Manage Donors{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 0.25rem;
+    }
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    /* Cards */
+    .form-card, .table-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        overflow: hidden;
+        margin-bottom: 1.75rem;
+    }
+    .card-header-bar {
+        background: #fff;
+        border-bottom: 1px solid #f0f0f5;
+        padding: 1.1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .card-header-bar .left {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .header-icon {
+        width: 32px; height: 32px;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.85rem;
+    }
+    .icon-red   { background: #fff1f2; color: #ef4444; }
+    .icon-green { background: #f0fdf4; color: #22c55e; }
+
+    .card-header-bar h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 0;
+    }
+    .count-badge {
+        background: #fff1f2;
+        color: #ef4444;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.18rem 0.7rem;
+    }
+    .card-body-pad { padding: 1.5rem; }
+
+    /* Form */
+    .form-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #374151;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.4rem;
+    }
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 1.5px solid #e5e7eb;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.92rem;
+        color: #1f2937;
+        background: #fafafa;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+        background: #fff;
+        outline: none;
+    }
+    .form-control::placeholder { color: #b0b8c4; }
+
+    .btn-add {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.6rem;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: 0.02em;
+        box-shadow: 0 2px 8px rgba(239,68,68,0.22);
+        transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-add:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(239,68,68,0.3);
+        color: #fff;
+    }
+
+    /* Table */
+    .table-scroll-wrap {
+        max-height: 520px;
+        overflow-y: auto;
+    }
+    .table-scroll-wrap::-webkit-scrollbar { width: 6px; }
+    .table-scroll-wrap::-webkit-scrollbar-track { background: #f8f9fa; }
+    .table-scroll-wrap::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .donors-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+    .donors-table thead th {
+        background: #f8f9fb;
+        color: #6b7280;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid #f0f0f5;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        white-space: nowrap;
+    }
+    .donors-table tbody tr {
+        border-bottom: 1px solid #f7f8fa;
+        transition: background 0.15s;
+    }
+    .donors-table tbody tr:hover { background: #fff5f5; }
+    .donors-table tbody td {
+        padding: 0.85rem 1rem;
+        color: #374151;
+        vertical-align: middle;
+    }
+
+    .donor-id   { font-weight: 700; color: #ef4444; font-size: 0.85rem; }
+    .donor-name { font-weight: 600; color: #1f2937; }
+
+    .blood-badge {
+        display: inline-block;
+        background: #fff1f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.2rem 0.65rem;
+        min-width: 42px;
+        text-align: center;
+    }
+
+    .status-available {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.2rem 0.7rem;
+    }
+    .status-available::before {
+        content: '';
+        width: 7px; height: 7px;
+        background: #22c55e;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .status-unavailable {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: #f9fafb;
+        color: #6b7280;
+        border: 1px solid #e5e7eb;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.2rem 0.7rem;
+    }
+    .status-unavailable::before {
+        content: '';
+        width: 7px; height: 7px;
+        background: #9ca3af;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .btn-delete {
+        background: #fff1f2;
+        color: #ef4444;
+        border: 1.5px solid #fecaca;
+        border-radius: 8px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.82rem;
+        transition: background 0.2s, transform 0.15s;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .btn-delete:hover { background: #fee2e2; transform: translateY(-1px); color: #dc2626; }
+</style>
+
+<div class="container-fluid mt-4" style="max-width: 1300px;">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>Blood Donor Management</h2>
+        <p>Register and manage blood donors for your hospital</p>
+    </div>
+
+    <!-- Add Donor Form Card -->
+    <div class="form-card">
+        <div class="card-header-bar">
+            <div class="left">
+                <div class="header-icon icon-red"><i class="fas fa-hand-holding-heart"></i></div>
+                <h5>Add New Donor</h5>
+            </div>
+        </div>
+        <div class="card-body-pad">
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Levish Sahare" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Gender</label>
+                        <select name="gender" class="form-select" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" name="age" class="form-control" min="18" placeholder="e.g. 25" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Blood Type</label>
+                        <select name="blood_type" class="form-select" required>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" placeholder="e.g. 9876543210" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Last Donation Date</label>
+                        <input type="date" name="last_donation_date" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Email (Optional)</label>
+                        <input type="email" name="email" class="form-control" placeholder="donor@email.com">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="2" placeholder="Enter donor's address..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn-add">
+                            <i class="fas fa-plus me-2"></i>Add Donor
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Donors Table Card -->
+    <div class="table-card">
+        <div class="card-header-bar">
+            <div class="left">
+                <div class="header-icon icon-red"><i class="fas fa-tint"></i></div>
+                <h5>All Donors</h5>
+                <span class="count-badge ms-1">{{ donors|length }} total</span>
+            </div>
+        </div>
+
+        <div class="table-scroll-wrap">
+            <table class="donors-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Age</th>
+                        <th>Blood Type</th>
+                        <th>Phone</th>
+                        <th>Last Donation</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for donor in donors %}
+                    <tr>
+                        <td><span class="donor-id">#{{ donor.id }}</span></td>
+                        <td><span class="donor-name">{{ donor.name }}</span></td>
+                        <td>{{ donor.gender }}</td>
+                        <td>{{ donor.age }}</td>
+                        <td><span class="blood-badge">{{ donor.blood_type }}</span></td>
+                        <td>{{ donor.phone }}</td>
+                        <td>{{ donor.last_donation_date.strftime('%d-%m-%Y') if donor.last_donation_date else 'Never' }}</td>
+                        <td>
+                            {% if donor.is_available %}
+                                <span class="status-available">Available</span>
+                            {% else %}
+                                <span class="status-unavailable">Not Available</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('donor.delete_donor', donor_id=donor.id) }}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Delete donor {{ donor.name }}?')">
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

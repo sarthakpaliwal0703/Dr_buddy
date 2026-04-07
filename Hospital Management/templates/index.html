@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Buddy | Admin Login</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Using a professional hospital background placeholder */
+            background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2));
+            background-image: url("hospital\ login\ background.png");
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-area {
+            margin-bottom: 25px;
+        }
+
+        .logo-icon {
+            font-size: 50px;
+            color: #1a4d80;
+            margin-bottom: 10px;
+        }
+
+        .brand-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a4d80;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .portal-type {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 600;
+            margin-top: -5px;
+            display: block;
+        }
+
+        .welcome-text {
+            margin: 20px 0 30px;
+        }
+
+        .welcome-text h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .welcome-text p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #1a4d80;
+            box-shadow: 0 0 5px rgba(26, 77, 128, 0.2);
+        }
+
+        .btn-signin {
+            width: 100%;
+            padding: 12px;
+            background: #1a4d80;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .btn-signin:hover {
+            background: #12365a;
+        }
+
+        .forgot-pass {
+            font-size: 13px;
+            color: #1a4d80;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-note {
+            margin-top: 30px;
+            font-size: 11px;
+            color: #666;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            padding-top: 15px;
+        }
+
+        .security-tag {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-hand-holding-medical"></i></div>
+            <span class="brand-name">DR. BUDDY</span>
+            <span class="portal-type">ADMIN PORTAL</span>
+        </div>
+
+        <div class="welcome-text">
+            <h2>Welcome to the Admin Portal</h2>
+            <p>Sign in to access your dashboard</p>
+        </div>
+
+        <form>
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" placeholder="Password" required>
+            </div>
+
+            <button type="submit" class="btn-signin">SIGN IN</button>
+            <a href="#" class="forgot-pass">Forgot Password?</a>
+        </form>
+
+        <div class="footer-note">
+            <div class="security-tag">
+                <i class="fas fa-shield-alt"></i>
+                <span>Secure access for authorized personnel only.</span>
+            </div>
+            <p>&copy; 2026 Dr. Buddy. All Rights Reserved.</p>
+        </div>
+    </div>
+
+</body>
+</html>

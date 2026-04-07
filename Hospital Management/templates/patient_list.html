@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}Patients List{% endblock %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0f2f8; }
+
+  .page-wrapper { padding: 2rem 2rem 3rem; max-width: 1500px; margin: 0 auto; }
+
+  /* ── Header ── */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;
+  }
+  .page-header h2 {
+    font-size: 1.9rem; font-weight: 800; color: #0f172a; margin: 0;
+  }
+  .page-header p { color: #64748b; font-size: 0.88rem; margin: 0.2rem 0 0; }
+
+  /* ── Search Bar ── */
+  .search-row { margin-bottom: 1.5rem; }
+  .search-form {
+    display: flex; gap: 0; max-width: 440px;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.04);
+    overflow: hidden; border: 1.5px solid #e2e8f0;
+    transition: border-color .2s;
+  }
+  .search-form:focus-within { border-color: #2563eb; }
+  .search-form input {
+    border: none; outline: none; flex: 1;
+    padding: 0.65rem 1rem; font-size: 0.88rem;
+    font-family: inherit; color: #334155; background: transparent;
+  }
+  .search-form input::placeholder { color: #94a3b8; }
+  .search-form button {
+    border: none; background: #2563eb; color: #fff;
+    padding: 0.65rem 1.15rem; font-size: 0.85rem; font-weight: 700;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+    transition: background .15s;
+  }
+  .search-form button:hover { background: #1d4ed8; }
+
+  /* ── Card Panel ── */
+  .card-panel {
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.04);
+    overflow: hidden;
+  }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.15rem 1.6rem; border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap; gap: .75rem;
+  }
+  .panel-header h5 {
+    font-weight: 700; font-size: 1rem; color: #0f172a; margin: 0;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .patient-count {
+    background: #eff6ff; color: #2563eb;
+    font-size: 0.75rem; font-weight: 700;
+    border-radius: 20px; padding: .15rem .65rem;
+  }
+
+  /* ── Table ── */
+  .pt-table { width: 100%; border-collapse: collapse; }
+  .pt-table th {
+    padding: .7rem 1.1rem; font-size: .72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em; color: #94a3b8;
+    background: #f8fafc; border-bottom: 1px solid #f1f5f9; text-align: left;
+    white-space: nowrap;
+  }
+  .pt-table td {
+    padding: .9rem 1.1rem; font-size: .855rem; color: #334155;
+    border-bottom: 1px solid #f8fafc; vertical-align: middle;
+  }
+  .pt-table tr:last-child td { border-bottom: none; }
+  .pt-table tbody tr:hover td { background: #f8fafc; }
+
+  .pt-id { font-weight: 700; color: #2563eb; font-size: .82rem; }
+  .pt-name { font-weight: 600; color: #0f172a; }
+  .pt-sym { color: #64748b; font-size: .82rem; }
+
+  /* badges */
+  .bdg {
+    display: inline-block; border-radius: 20px;
+    padding: .22rem .75rem; font-size: .73rem; font-weight: 700;
+    white-space: nowrap;
+  }
+  .bdg-info    { background: #e0f2fe; color: #0369a1; }
+  .bdg-success { background: #dcfce7; color: #15803d; }
+  .bdg-warn    { background: #fef9c3; color: #a16207; }
+  .bdg-primary { background: #eff6ff; color: #1d4ed8; }
+  .bdg-muted   { background: #f1f5f9; color: #64748b; }
+
+  .not-allotted { color: #f59e0b; font-weight: 600; font-size: .82rem; }
+
+  /* status pill with dot */
+  .status-pill {
+    display: inline-flex; align-items: center; gap: .38rem;
+    border-radius: 20px; padding: .22rem .75rem;
+    font-size: .73rem; font-weight: 700;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .s-waiting  { background: #fef9c3; color: #a16207; }
+  .s-waiting .status-dot  { background: #eab308; }
+  .s-appt    { background: #eff6ff; color: #1d4ed8; }
+  .s-appt .status-dot    { background: #3b82f6; }
+  .s-treated  { background: #dcfce7; color: #15803d; }
+  .s-treated .status-dot  { background: #22c55e; }
+  .s-other    { background: #f1f5f9; color: #64748b; }
+  .s-other .status-dot    { background: #94a3b8; }
+
+  /* action buttons */
+  .btn-appt {
+    display: inline-flex; align-items: center; gap: .35rem;
+    background: #2563eb; color: #fff; border: none; border-radius: 9px;
+    padding: .42rem .9rem; font-size: .8rem; font-weight: 700;
+    font-family: inherit; cursor: pointer; text-decoration: none;
+    transition: background .15s;
+  }
+  .btn-appt:hover { background: #1d4ed8; color: #fff; }
+
+  .btn-discharge {
+    display: inline-flex; align-items: center; gap: .35rem;
+    background: #fee2e2; color: #dc2626; border: none; border-radius: 9px;
+    padding: .42rem .9rem; font-size: .8rem; font-weight: 700;
+    font-family: inherit; cursor: pointer; text-decoration: none;
+    transition: background .15s;
+  }
+  .btn-discharge:hover { background: #fecaca; }
+
+  .empty-state { padding: 3.5rem 1rem; text-align: center; color: #94a3b8; }
+  .empty-state i { font-size: 2.2rem; margin-bottom: .75rem; display: block; }
+</style>
+
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>All Patients</h2>
+      <p>Manage and monitor patient records</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <form method="GET" action="{{ url_for('patient.list_patients') }}" class="search-form">
+      <input type="text" name="search"
+             placeholder="Search by name or phone..."
+             value="{{ search }}">
+      <button type="submit"><i class="fas fa-search"></i> Search</button>
+    </form>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card-panel">
+    <div class="panel-header">
+      <h5>
+        <i class="fas fa-procedures" style="color:#2563eb;"></i>
+        Patient Records
+        {% if patients %}
+          <span class="patient-count">{{ patients | length }} total</span>
+        {% endif %}
+      </h5>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="pt-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Phone</th>
+            <th>Symptoms</th>
+            <th>Suggested Doctor</th>
+            <th>Allotted Bed</th>
+            <th>Status</th>
+            <th>Reg. Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if patients %}
+            {% for patient in patients %}
+            <tr>
+              <td><span class="pt-id">#{{ patient.id }}</span></td>
+              <td><span class="pt-name">{{ patient.name }}</span></td>
+              <td>{{ patient.age }}</td>
+              <td>{{ patient.gender }}</td>
+              <td>{{ patient.phone or '—' }}</td>
+              <td class="pt-sym">
+                {{ patient.symptoms[:65] }}{% if patient.symptoms|length > 65 %}…{% endif %}
+              </td>
+              <td>
+                {% if patient.suggested_doctor %}
+                  <span class="bdg bdg-info">{{ patient.suggested_doctor }}</span>
+                {% else %}
+                  <span class="bdg bdg-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if patient.bed %}
+                  <span class="bdg bdg-success">{{ patient.bed.bed_number }} ({{ patient.bed.ward }})</span>
+                {% else %}
+                  <span class="not-allotted">Not Allotted</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if patient.status == 'Waiting' %}
+                  <span class="status-pill s-waiting"><span class="status-dot"></span>Waiting</span>
+                {% elif patient.status in ['Appointed', 'Admitted'] %}
+                  <span class="status-pill s-appt"><span class="status-dot"></span>{{ patient.status }}</span>
+                {% elif patient.status == 'Treated' %}
+                  <span class="status-pill s-treated"><span class="status-dot"></span>Treated</span>
+                {% else %}
+                  <span class="status-pill s-other"><span class="status-dot"></span>{{ patient.status }}</span>
+                {% endif %}
+              </td>
+              <td>{{ patient.registration_date.strftime('%d-%m-%Y') }}</td>
+              <td>
+                {% if patient.status == 'Waiting' %}
+                  <a href="{{ url_for('patient.give_appointment', patient_id=patient.id) }}" class="btn-appt">
+                    <i class="fas fa-calendar-plus"></i> Appoint
+                  </a>
+                {% elif patient.status in ['Appointed', 'Admitted'] %}
+                  <form method="POST"
+                        action="{{ url_for('patient.discharge_patient', patient_id=patient.id) }}"
+                        style="display:inline;"
+                        onsubmit="return confirm('Discharge {{ patient.name }} and mark as Treated?')">
+                    <button type="submit" class="btn-discharge">
+                      <i class="fas fa-sign-out-alt"></i> Discharge
+                    </button>
+                  </form>
+                {% elif patient.status == 'Treated' %}
+                  <span class="bdg bdg-success"><i class="fas fa-check"></i> Treated</span>
+                {% else %}
+                  <span class="bdg bdg-muted">Done</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="11">
+                <div class="empty-state">
+                  <i class="fas fa-user-slash"></i>
+                  No patients found.
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

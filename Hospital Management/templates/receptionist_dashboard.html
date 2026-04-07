@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Receptionist Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 0.25rem;
+    }
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        padding: 1.5rem 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .stat-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.09);
+        transform: translateY(-2px);
+    }
+    .stat-icon-wrap {
+        width: 52px; height: 52px;
+        border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+    .icon-blue  { background: #eff6ff; color: #3b82f6; }
+    .icon-amber { background: #fffbeb; color: #f59e0b; }
+
+    .stat-info {}
+    .stat-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6b7280;
+        margin-bottom: 0.2rem;
+    }
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #1a1a2e;
+        line-height: 1;
+    }
+
+    /* Quick Action Card */
+    .action-card {
+        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 16px rgba(59,130,246,0.25);
+        padding: 1.5rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1rem;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .action-card:hover {
+        box-shadow: 0 6px 22px rgba(59,130,246,0.35);
+        transform: translateY(-2px);
+    }
+    .action-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(255,255,255,0.7);
+    }
+    .action-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0;
+    }
+    .btn-register {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.18);
+        border: 1.5px solid rgba(255,255,255,0.35);
+        border-radius: 10px;
+        padding: 0.6rem 1.4rem;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.92rem;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.15s;
+        backdrop-filter: blur(4px);
+        width: 100%;
+    }
+    .btn-register:hover {
+        background: rgba(255,255,255,0.28);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    /* Info Alert */
+    .info-alert {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #15803d;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    .info-alert .alert-icon {
+        width: 28px; height: 28px;
+        background: #dcfce7;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: #22c55e;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="container-fluid mt-4" style="max-width: 1300px;">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>Receptionist Dashboard</h2>
+        <p>Welcome back! Here's a quick overview for today.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total Patients Today -->
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon-wrap icon-blue">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-label">Total Patients Today</div>
+                    <div class="stat-value">{{ total_patients_today }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waiting Patients -->
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon-wrap icon-amber">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-label">Waiting Patients</div>
+                    <div class="stat-value">{{ waiting_patients }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Action -->
+        <div class="col-md-4">
+            <div class="action-card">
+                <div>
+                    <div class="action-label">Quick Action</div>
+                    <div class="action-title">Register a new patient instantly</div>
+                </div>
+                <a href="{{ url_for('receptionist.register_patient') }}" class="btn-register">
+                    <i class="fas fa-user-plus"></i> Register New Patient
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Info Alert -->
+    <div class="info-alert">
+        <div class="alert-icon"><i class="fas fa-check"></i></div>
+        <span>You can now register patients and get ML-based doctor suggestions.</span>
+    </div>
+
+</div>
+
+{% endblock %}

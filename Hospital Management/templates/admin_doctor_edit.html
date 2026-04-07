@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Edit Doctor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Edit Doctor Details</h2>
+
+    <div class="card">
+        <div class="card-header bg-warning text-dark">
+            <h5>Editing: Dr. {{ doctor.name }}</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Doctor Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ doctor.name }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Specialty</label>
+                        <input type="text" name="specialty" class="form-control" value="{{ doctor.specialty }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Experience (Years)</label>
+                        <input type="number" name="experience" class="form-control" value="{{ doctor.experience }}" min="0" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" value="{{ doctor.phone or '' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ doctor.email }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Salary (₹)</label>
+                        <input type="number" name="salary" class="form-control" value="{{ doctor.salary }}" step="0.01" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Doctor Image (Optional - Leave blank to keep current)</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        {% if doctor.image %}
+                            <small class="text-muted">Current Image: {{ doctor.image }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-warning me-3">Update Doctor</button>
+                    <a href="{{ url_for('doctor.manage_doctors') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

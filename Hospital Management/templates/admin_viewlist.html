@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Activity Log{% endblock %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0f2f8; }
+
+  .page-wrapper { padding: 2rem 2rem 3rem; max-width: 1500px; margin: 0 auto; }
+
+  .page-header { margin-bottom: 1.75rem; }
+  .page-header h2 { font-size: 1.9rem; font-weight: 800; color: #0f172a; margin: 0; }
+  .page-header p  { color: #64748b; font-size: 0.88rem; margin: 0.2rem 0 0; }
+
+  .search-row { margin-bottom: 1.5rem; }
+  .search-form {
+    display: flex; gap: 0; max-width: 440px;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.04);
+    overflow: hidden; border: 1.5px solid #e2e8f0; transition: border-color .2s;
+  }
+  .search-form:focus-within { border-color: #2563eb; }
+  .search-form input {
+    border: none; outline: none; flex: 1;
+    padding: 0.65rem 1rem; font-size: 0.88rem;
+    font-family: inherit; color: #334155; background: transparent;
+  }
+  .search-form input::placeholder { color: #94a3b8; }
+  .search-form button {
+    border: none; background: #2563eb; color: #fff;
+    padding: 0.65rem 1.15rem; font-size: 0.85rem; font-weight: 700;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+    transition: background .15s;
+  }
+  .search-form button:hover { background: #1d4ed8; }
+
+  .card-panel {
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.04);
+    overflow: hidden;
+  }
+  .panel-header {
+    display: flex; align-items: center;
+    padding: 1.15rem 1.6rem; border-bottom: 1px solid #f1f5f9; gap: .5rem;
+  }
+  .panel-header h5 {
+    font-weight: 700; font-size: 1rem; color: #0f172a; margin: 0;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .activity-count {
+    background: #eff6ff; color: #2563eb;
+    font-size: 0.75rem; font-weight: 700;
+    border-radius: 20px; padding: .15rem .65rem;
+  }
+
+  .act-table { width: 100%; border-collapse: collapse; }
+  .act-table th {
+    padding: .7rem 1.1rem; font-size: .72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em; color: #94a3b8;
+    background: #f8fafc; border-bottom: 1px solid #f1f5f9; text-align: left;
+    white-space: nowrap;
+  }
+  .act-table td {
+    padding: .9rem 1.1rem; font-size: .855rem; color: #334155;
+    border-bottom: 1px solid #f8fafc; vertical-align: middle;
+  }
+  .act-table tr:last-child td { border-bottom: none; }
+  .act-table tbody tr:hover td { background: #f8fafc; }
+
+  .act-id   { font-weight: 700; color: #2563eb; font-size: .82rem; }
+  .act-desc { color: #64748b; font-size: .82rem; }
+
+  .act-type {
+    display: inline-flex; align-items: center; gap: .38rem;
+    border-radius: 20px; padding: .22rem .75rem;
+    font-size: .73rem; font-weight: 700; white-space: nowrap;
+  }
+  .act-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .t-reg  { background: #eff6ff; color: #1d4ed8; }
+  .t-reg  .act-dot { background: #3b82f6; }
+  .t-dis  { background: #dcfce7; color: #15803d; }
+  .t-dis  .act-dot { background: #22c55e; }
+  .t-appt { background: #fef9c3; color: #a16207; }
+  .t-appt .act-dot { background: #eab308; }
+  .t-add  { background: #faf5ff; color: #7c3aed; }
+  .t-add  .act-dot { background: #a855f7; }
+  .t-del  { background: #fee2e2; color: #dc2626; }
+  .t-del  .act-dot { background: #ef4444; }
+  .t-other{ background: #f1f5f9; color: #64748b; }
+  .t-other.act-dot { background: #94a3b8; }
+
+  .empty-state { padding: 3.5rem 1rem; text-align: center; color: #94a3b8; }
+  .empty-state i { font-size: 2.2rem; margin-bottom: .75rem; display: block; }
+</style>
+
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <h2>Activity Log</h2>
+    <p>Complete history of all hospital activities</p>
+  </div>
+
+  <div class="search-row">
+    <form method="GET" action="{{ url_for('admin.activity_log') }}" class="search-form">
+      <input type="text" name="search"
+             placeholder="Search activities..."
+             value="{{ search or '' }}">
+      <button type="submit"><i class="fas fa-search"></i> Search</button>
+    </form>
+  </div>
+
+  <div class="card-panel">
+    <div class="panel-header">
+      <h5>
+        <i class="fas fa-history" style="color:#2563eb;"></i>
+        Activity Records
+        {% if activities %}
+          <span class="activity-count">{{ activities | length }} total</span>
+        {% endif %}
+      </h5>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="act-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Activity</th>
+            <th>Description</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if activities %}
+            {% for act in activities %}
+            <tr>
+              <td><span class="act-id">#{{ act.id }}</span></td>
+              <td>
+                {% set atype = act.activity_type | lower %}
+                {% if 'registered' in atype %}
+                  <span class="act-type t-reg"><span class="act-dot"></span>{{ act.activity_type }}</span>
+                {% elif 'discharged' in atype %}
+                  <span class="act-type t-dis"><span class="act-dot"></span>{{ act.activity_type }}</span>
+                {% elif 'appointment' in atype %}
+                  <span class="act-type t-appt"><span class="act-dot"></span>{{ act.activity_type }}</span>
+                {% elif 'added' in atype %}
+                  <span class="act-type t-add"><span class="act-dot"></span>{{ act.activity_type }}</span>
+                {% elif 'deleted' in atype or 'removed' in atype %}
+                  <span class="act-type t-del"><span class="act-dot"></span>{{ act.activity_type }}</span>
+                {% else %}
+                  <span class="act-type t-other"><span class="act-dot"></span>{{ act.activity_type }}</span>
+                {% endif %}
+              </td>
+              <td class="act-desc">{{ act.description }}</td>
+              <td>
+                {% if act.timestamp %}
+                  {{ act.timestamp.strftime('%d-%m-%Y %I:%M %p') }}
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <i class="fas fa-inbox"></i>
+                  No activities found.
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

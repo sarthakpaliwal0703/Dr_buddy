@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Give Appointment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="fas fa-calendar-check"></i> Schedule Appointment</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Patient:</strong> {{ patient.name }} ({{ patient.age }} years, {{ patient.gender }})
+                    </div>
+
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Select Doctor</label>
+                            <select name="doctor_id" class="form-select" required>
+                                <option value="">-- Select Doctor --</option>
+                                {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">
+                                    Dr. {{ doctor.name }} ({{ doctor.specialty }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Appointment Date</label>
+                                <input type="date" name="appointment_date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Appointment Time</label>
+                                <input type="time" name="appointment_time" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+    <label class="form-label">Allot Bed (Optional - Only if admission is required)</label>
+    <select name="bed_id" class="form-select">
+        <option value="">No Bed Required (OPD / Consultation Only)</option>
+        {% for bed in available_beds %}
+        <option value="{{ bed.id }}">
+            {{ bed.bed_number }} - {{ bed.ward }} Ward
+        </option>
+        {% endfor %}
+    </select>
+</div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Notes (Optional)</label>
+                            <textarea name="notes" class="form-control" rows="3"
+                                placeholder="Any special instructions..."></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                Schedule Appointment
+                            </button>
+                            <a href="{{ url_for('patient.list_patients') }}"
+                               class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

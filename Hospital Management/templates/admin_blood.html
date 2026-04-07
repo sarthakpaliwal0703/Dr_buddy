@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Blood Bank{% endblock %}
+
+{% block content %}
+<h2>Blood Bank Management</h2>
+
+<table class="table table-striped mt-3">
+    <thead class="table-primary">
+        <tr>
+            <th>Blood Type</th>
+            <th>Units Available</th>
+            <th>Last Updated</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in blood_list %}
+        <tr>
+            <td><strong>{{ item.blood_type }}</strong></td>
+            <td>{{ item.units_available }}</td>
+            <td>{{ item.last_updated.strftime('%d-%m-%Y %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-4">Add/Update Blood Stock</h4>
+<form method="POST" action="{{ url_for('admin.blood_add') }}" class="row g-3">
+    <div class="col-auto">
+        <select name="blood_type" class="form-select" required>
+            <option value="">Select Type</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <input type="number" name="units" class="form-control" placeholder="Units" min="1" required>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-success">Add Units</button>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    .page-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 0.25rem;
+    }
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    /* Add Doctor Card */
+    .add-doctor-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        margin-bottom: 1.75rem;
+        overflow: hidden;
+    }
+    .add-doctor-card .card-header {
+        background: #fff;
+        border-bottom: 1px solid #f0f0f5;
+        padding: 1.1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .add-doctor-card .card-header h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 0;
+    }
+    .add-doctor-card .card-header .header-icon {
+        width: 32px; height: 32px;
+        background: #eff6ff;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        color: #3b82f6;
+        font-size: 0.85rem;
+    }
+    .add-doctor-card .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Form Styles */
+    .form-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #374151;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.4rem;
+    }
+    .form-control {
+        border-radius: 10px;
+        border: 1.5px solid #e5e7eb;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.92rem;
+        color: #1f2937;
+        background: #fafafa;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+        background: #fff;
+        outline: none;
+    }
+    .form-control::placeholder { color: #b0b8c4; }
+
+    .btn-add {
+        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.6rem;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: 0.02em;
+        transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+        box-shadow: 0 2px 8px rgba(59,130,246,0.22);
+    }
+    .btn-add:hover {
+        opacity: 0.93;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(59,130,246,0.28);
+        color: #fff;
+    }
+
+    /* Doctors Table Card */
+    .doctors-table-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+    .doctors-table-card .card-header {
+        background: #fff;
+        border-bottom: 1px solid #f0f0f5;
+        padding: 1.1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .doctors-table-card .card-header .left {
+        display: flex; align-items: center; gap: 0.6rem;
+    }
+    .doctors-table-card .card-header .table-icon {
+        width: 32px; height: 32px;
+        background: #f0fdf4;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        color: #22c55e;
+        font-size: 0.85rem;
+    }
+    .doctors-table-card .card-header h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin: 0;
+    }
+    .count-badge {
+        background: #eff6ff;
+        color: #3b82f6;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.18rem 0.7rem;
+        letter-spacing: 0.02em;
+    }
+
+    /* Table Styles */
+    .table-scroll-wrap {
+        max-height: 520px;
+        overflow-y: auto;
+    }
+    .table-scroll-wrap::-webkit-scrollbar { width: 6px; }
+    .table-scroll-wrap::-webkit-scrollbar-track { background: #f8f9fa; }
+    .table-scroll-wrap::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .doctors-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+    .doctors-table thead th {
+        background: #f8f9fb;
+        color: #6b7280;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid #f0f0f5;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        white-space: nowrap;
+    }
+    .doctors-table tbody tr {
+        border-bottom: 1px solid #f7f8fa;
+        transition: background 0.15s;
+    }
+    .doctors-table tbody tr:hover { background: #f9fbff; }
+    .doctors-table tbody td {
+        padding: 0.85rem 1rem;
+        color: #374151;
+        vertical-align: middle;
+    }
+
+    .doc-id {
+        font-weight: 700;
+        color: #3b82f6;
+        font-size: 0.85rem;
+    }
+    .doc-name {
+        font-weight: 600;
+        color: #1f2937;
+    }
+    .specialty-badge {
+        display: inline-block;
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.18rem 0.7rem;
+        white-space: nowrap;
+    }
+    .exp-text { color: #6b7280; }
+    .salary-text { font-weight: 600; color: #1f2937; }
+
+    .doc-avatar {
+        width: 40px; height: 40px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 2px solid #e5e7eb;
+    }
+    .no-image-placeholder {
+        width: 40px; height: 40px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    /* Action Buttons */
+    .btn-edit {
+        background: #fff7ed;
+        color: #f59e0b;
+        border: 1.5px solid #fde68a;
+        border-radius: 8px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.82rem;
+        transition: background 0.2s, transform 0.15s;
+        line-height: 1;
+    }
+    .btn-edit:hover { background: #fef3c7; transform: translateY(-1px); color: #d97706; }
+    .btn-delete {
+        background: #fff1f2;
+        color: #ef4444;
+        border: 1.5px solid #fecaca;
+        border-radius: 8px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.82rem;
+        transition: background 0.2s, transform 0.15s;
+        line-height: 1;
+    }
+    .btn-delete:hover { background: #fee2e2; transform: translateY(-1px); color: #dc2626; }
+</style>
+
+<div class="container-fluid mt-4" style="max-width: 1300px;">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>Doctor Management</h2>
+        <p>Add, update and manage your hospital's doctor records</p>
+    </div>
+
+    <!-- Add Doctor Form Card -->
+    <div class="add-doctor-card">
+        <div class="card-header">
+            <div class="header-icon"><i class="fas fa-user-md"></i></div>
+            <h5>Add New Doctor</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Doctor Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Dr. Rajesh Sharma" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Specialty</label>
+                        <input type="text" name="specialty" class="form-control" placeholder="e.g. Cardiologist" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Experience (Years)</label>
+                        <input type="number" name="experience" class="form-control" min="0" placeholder="e.g. 10" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="doctor@hospital.in" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Salary (₹)</label>
+                        <input type="number" name="salary" class="form-control" step="0.01" placeholder="e.g. 150000" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Doctor Image (Optional)</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-add">
+                            <i class="fas fa-plus me-2"></i>Add Doctor
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Doctors Table Card -->
+    <div class="doctors-table-card">
+        <div class="card-header">
+            <div class="left">
+                <div class="table-icon"><i class="fas fa-stethoscope"></i></div>
+                <h5>All Doctors</h5>
+                <span class="count-badge ms-1">{{ doctors|length }} total</span>
+            </div>
+        </div>
+
+        <div class="table-scroll-wrap">
+            <table class="doctors-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Specialty</th>
+                        <th>Experience</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Salary</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                    <tr>
+                        <td><span class="doc-id">#{{ doctor.id }}</span></td>
+                        <td><span class="doc-name">{{ doctor.name }}</span></td>
+                        <td><span class="specialty-badge">{{ doctor.specialty }}</span></td>
+                        <td><span class="exp-text">{{ doctor.experience }} years</span></td>
+                        <td>{{ doctor.phone or '—' }}</td>
+                        <td>{{ doctor.email }}</td>
+                        <td><span class="salary-text">₹{{ doctor.salary }}</span></td>
+                        <td>
+                            {% if doctor.image %}
+                                <img src="{{ url_for('static', filename='uploads/doctors/' + doctor.image) }}"
+                                     class="doc-avatar" alt="{{ doctor.name }}">
+                            {% else %}
+                                <div class="no-image-placeholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2 align-items-center">
+                                <a href="{{ url_for('doctor.edit_doctor', doctor_id=doctor.id) }}"
+                                   class="btn-edit">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <form method="POST"
+                                      action="{{ url_for('doctor.delete_doctor', doctor_id=doctor.id) }}"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Delete Dr. {{ doctor.name }}?')">
+                                    <button type="submit" class="btn-delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Bed Management{% endblock %}
+
+{% block content %}
+<h2>Bed Management</h2>
+
+<table class="table table-striped mt-3">
+    <thead class="table-info">
+        <tr>
+            <th>Bed Number</th>
+            <th>Ward</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for bed in beds %}
+        <tr>
+            <td>{{ bed.bed_number }}</td>
+            <td>{{ bed.ward or '-' }}</td>
+            <td>
+                {% if bed.status == 'available' %}
+                    <span class="badge bg-success">Available</span>
+                {% else %}
+                    <span class="badge bg-danger">Occupied</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
